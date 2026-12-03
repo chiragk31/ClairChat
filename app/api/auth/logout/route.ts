@@ -9,8 +9,7 @@ function isHttpsRequest(request: Request): boolean {
   return new URL(request.url).protocol === "https:";
 }
 
-export async function POST(request: Request) {
-  const response = NextResponse.json({ ok: true });
+function clearSessionCookie(response: NextResponse, request: Request) {
   response.cookies.set(SESSION_COOKIE_NAME, "", {
     httpOnly: true,
     sameSite: "lax",
@@ -19,5 +18,15 @@ export async function POST(request: Request) {
     maxAge: 0,
     expires: new Date(0),
   });
+  response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
   return response;
+}
+
+export async function POST(request: Request) {
+  return clearSessionCookie(NextResponse.json({ ok: true }), request);
+}
+
+export async function GET(request: Request) {
+  const response = NextResponse.redirect(new URL("/login", request.url));
+  return clearSessionCookie(response, request);
 }

@@ -7,7 +7,6 @@ import React, {
   useState,
   useSyncExternalStore,
 } from "react";
-import { useRouter } from "next/navigation";
 import {
   ArrowUp,
   Bot,
@@ -281,7 +280,6 @@ function AssistantMessageItem({
 }
 
 export function ChatApp() {
-  const router = useRouter();
   const theme = useSyncExternalStore(
     subscribeTheme,
     getThemeSnapshot,
@@ -430,12 +428,15 @@ export function ChatApp() {
   const handleLogout = async () => {
     if (isStreaming) abortRef.current?.abort();
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
+      await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+      });
     } catch {
-      // Ignore network errors on logout
+      // Fall back to GET logout redirect below
     }
-    router.replace("/login");
-    router.refresh();
+    window.location.replace("/api/auth/logout");
   };
 
   const activeConversation = useMemo(

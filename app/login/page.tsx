@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState, useSyncExternalStore } from "react";
-import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, Lock, Moon, Sparkles, Sun } from "lucide-react";
 
 const STORAGE_THEME_KEY = "clairz-theme";
@@ -29,7 +28,6 @@ function getServerThemeSnapshot(): "light" | "dark" {
 }
 
 export default function LoginPage() {
-  const router = useRouter();
   const theme = useSyncExternalStore(
     subscribeTheme,
     getThemeSnapshot,
@@ -66,6 +64,8 @@ export default function LoginPage() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        cache: "no-store",
         body: JSON.stringify({ password }),
       });
 
@@ -80,8 +80,7 @@ export default function LoginPage() {
         return;
       }
 
-      router.replace("/");
-      router.refresh();
+      window.location.replace("/");
     } catch {
       setError("Network error while verifying password.");
       setSubmitting(false);

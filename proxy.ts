@@ -25,15 +25,21 @@ export async function proxy(request: NextRequest) {
     if (!isAuthenticated) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    return NextResponse.next();
+    const res = NextResponse.next();
+    res.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
+    return res;
   }
 
   // Redirect unauthenticated page requests to /login before displaying anything
   if (!isAuthenticated) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    const redirectRes = NextResponse.redirect(new URL("/login", request.url));
+    redirectRes.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
+    return redirectRes;
   }
 
-  return NextResponse.next();
+  const res = NextResponse.next();
+  res.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
+  return res;
 }
 
 export const config = {
